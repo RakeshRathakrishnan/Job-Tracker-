@@ -8,14 +8,17 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Add CORS for React frontend
+// Add CORS for local React + GitHub Pages frontend
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReactApp", policy =>
     {
-        policy.WithOrigins("http://localhost:3000")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        policy.WithOrigins(
+                "http://localhost:3000",
+                "https://RakeshRathakrishnan.github.io"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
     });
 });
 
@@ -32,9 +35,15 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+// Important for Render deployment
+// Render will handle HTTPS at the platform level, so this can sometimes cause issues.
+// Keep it commented out for deployment.
+// app.UseHttpsRedirection();
+
 app.UseCors("AllowReactApp");
+
 app.UseAuthorization();
+
 app.MapControllers();
 
 // Ensure database is created
